@@ -1,4 +1,5 @@
 import { getDb, type Db } from '../db/database'
+import { deleteStudentEverything } from './studentPurge'
 import type {
   Student,
   StudentDetail,
@@ -214,8 +215,10 @@ export function updateStudent(id: number, input: StudentInput): StudentDetail {
   }
 }
 
+/** Delete a student and everything that belongs to them (payments, fee plan,
+ *  guardians, cheques, receipt PDFs), after a safety backup. */
 export function deleteStudent(id: number): void {
-  getDb().transaction((d) => d.run('DELETE FROM students WHERE id = ?', [id]))
+  deleteStudentEverything(id)
 }
 
 /** Suggest the next admission number based on the highest numeric one seen. */

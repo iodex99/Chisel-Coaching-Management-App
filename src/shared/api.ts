@@ -19,6 +19,7 @@ import type {
   StudentDetail,
   StudentInput,
   StudentFilter,
+  StudentDeletePreview,
   FeePlanView,
   FeePlanInput,
   StudentFeeSummary,
@@ -113,7 +114,10 @@ export interface ChiselApi {
     get(input: { id: number }): Promise<StudentDetail | undefined>
     create(input: StudentInput): Promise<StudentDetail>
     update(input: { id: number; input: StudentInput }): Promise<StudentDetail>
+    /** Delete the student and everything that belongs to them. */
     remove(input: { id: number }): Promise<void>
+    /** What `remove` will delete — for the warning shown first. */
+    deletePreview(input: { id: number }): Promise<StudentDeletePreview>
     nextAdmissionNo(): Promise<string>
   }
   fees: {

@@ -25,6 +25,7 @@ import {
 import * as twoFactor from './twoFactor'
 import { getSetting } from './settings'
 import { listBackups } from './backup'
+import { purgeDeletedStudentsData } from './studentPurge'
 import {
   findBackupForCode,
   findBackupForPassword,
@@ -141,6 +142,16 @@ function loadUser(): User {
 
 function startSession(user: User, stage: AuthStage): void {
   session = { user, stage, loginAt: Date.now(), lastActivity: Date.now() }
+  if (stage === 'authenticated') afterSignIn()
+}
+
+/** Housekeeping once a user is fully signed in. Never blocks the sign-in. */
+function afterSignIn(): void {
+  try {
+    purgeDeletedStudentsData()
+  } catch (err) {
+    log.error('Could not remove data left behind by deleted students:', err)
+  }
 }
 
 // --- First-run setup ---
@@ -361,6 +372,7 @@ export function noteEnrollment(): void {
     session.stage = 'authenticated'
     audit('login')
     log.info('Signed in (after enrolling an authenticator)')
+    afterSignIn()
   }
 }
 

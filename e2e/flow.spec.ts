@@ -346,3 +346,33 @@ test('fee plan can be edited after a part-payment; payment history can hide canc
   await expect(history.getByText('₹5,000.00')).toHaveCount(0)
   await expect(history.getByText('cancelled')).toHaveCount(1)
 })
+
+test('deleting a student warns first, then removes the student and all their payments', async () => {
+  // The imported student from the previous test: fee plan, a ₹5,000 payment and a cancelled one.
+  await expect(page.getByRole('heading', { name: 'Fee plan' })).toBeVisible()
+  await page.getByRole('button', { name: 'Delete', exact: true }).first().click()
+
+  await expect(page.getByText('This permanently deletes Import Test (E2E-1)')).toBeVisible()
+  await expect(page.getByText('1 recorded payment totalling ₹5,000.00 (plus 1 cancelled) and their receipts')).toBeVisible()
+  await expect(page.getByText('the fee plan and all its installments')).toBeVisible()
+  const del = page.getByRole('button', { name: 'Delete permanently' })
+  await expect(del).toBeDisabled()
+
+  // "Keep student" backs out with nothing deleted.
+  await page.getByRole('button', { name: 'Keep student' }).click()
+  await expect(page.getByRole('heading', { name: 'Fee plan' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Delete', exact: true }).first().click()
+  await page.getByLabel('I understand this cannot be undone').check()
+  await del.click()
+
+  // Back on the list: the student is gone, and so are their payments.
+  await expect(page.getByRole('heading', { name: 'Students' })).toBeVisible()
+  await expect(page.getByText('Import Test')).toHaveCount(0)
+  const left = await page.evaluate(async () => {
+    const api = (window as unknown as { api: any }).api
+    return (await api.payments.list({ search: 'Import', cancelled: 'all' })).length as number
+  })
+  expect(left).toBe(0)
+  expect(readdirSync(join(dataDir, 'backups')).some((n) => n.startsWith('pre-delete-'))).toBe(true)
+})

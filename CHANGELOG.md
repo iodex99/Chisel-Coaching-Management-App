@@ -4,6 +4,31 @@ All notable changes to the Chisel Coaching Management Application are recorded
 here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project uses semantic versioning.
 
+## [1.0.28]
+
+### Changed
+- **Deleting a student now deletes everything recorded for them:** their
+  payments (active and cancelled) and receipt PDFs, the fee plan and its
+  installments, post-dated cheques, guardians and the profile.
+- **A warning is shown first** listing exactly what will be removed (e.g. “2
+  recorded payments totalling ₹40,000 (plus 1 cancelled)”, the fee plan,
+  cheques). **Delete permanently** only works after ticking “I understand this
+  cannot be undone”. A `pre-delete-…` backup is saved just before (newest 10
+  kept), and the deletion is recorded in the audit log.
+
+### Fixed
+- **Data left behind by deleted students is removed.** Until now, deleting a
+  student only removed the student itself: the database's “delete with the
+  student” rules never ran (sql.js switches foreign-key enforcement off every
+  time it saves), so their payments, fee plan, installments, guardians and
+  cheques stayed in the data and still counted in collections and reports. On
+  the first sign-in after this update the app removes all of it — after saving
+  a `pre-cleanup-…` backup, and with the counts in the audit log. It only
+  touches records whose student no longer exists (student ids are never
+  reused); nothing of an existing student changes.
+- Removing sample data also left such records (and account limits) behind; it
+  now removes them explicitly.
+
 ## [1.0.27]
 
 ### Changed

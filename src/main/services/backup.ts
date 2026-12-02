@@ -44,6 +44,19 @@ export async function createBackup(label = 'manual'): Promise<BackupInfo> {
   return copyBackup(label)
 }
 
+const MAX_SAFETY = 10
+
+/** Synchronously save the current state as a `<label>-…` backup before a
+ *  destructive change, keeping the newest MAX_SAFETY of that label. Throws if
+ *  the backup cannot be made, so the change does not go ahead without one. */
+export function createSafetyBackup(label: string): BackupInfo {
+  flushCurrentSync()
+  const made = copyBackup(label)
+  const same = listBackups().filter((b) => b.name.startsWith(`${label}-`))
+  for (const old of same.slice(MAX_SAFETY)) deleteBackup(old.name)
+  return made
+}
+
 export function listBackups(): BackupInfo[] {
   if (!existsSync(backupsRoot())) return []
   return readdirSync(backupsRoot())

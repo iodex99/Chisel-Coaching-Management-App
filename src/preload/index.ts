@@ -50,6 +50,7 @@ const api: ChiselApi = {
     create: (input) => ipcRenderer.invoke('students:create', input),
     update: (input) => ipcRenderer.invoke('students:update', input),
     remove: (input) => ipcRenderer.invoke('students:remove', input),
+    deletePreview: (input) => ipcRenderer.invoke('students:deletePreview', input),
     nextAdmissionNo: () => ipcRenderer.invoke('students:nextAdmissionNo')
   },
   fees: {

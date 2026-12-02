@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Pencil, Trash2, Plus } from 'lucide-react'
-import { api, errMessage } from '../lib/api'
+import { api } from '../lib/api'
 import { queryClient } from '../lib/queryClient'
 import { fmtDate } from '../lib/format'
 import { FeePlanPanel } from './FeePlan'
 import { PaymentForm } from './PaymentForm'
 import { PaymentHistory } from './PaymentHistory'
 import { Modal } from '../components/Modal'
+import { DeleteStudentDialog } from './DeleteStudentDialog'
 
 function Row({ label, value }: { label: string; value?: string | null }): JSX.Element {
   return (
@@ -30,16 +31,12 @@ export default function StudentDetail(): JSX.Element {
     queryFn: () => api.students.get({ id: studentId })
   })
 
-  async function remove(): Promise<void> {
-    if (!student) return
-    if (!window.confirm(`Delete ${student.firstName} ${student.lastName ?? ''} and all their records?`)) return
-    try {
-      await api.students.remove({ id: studentId })
-      void queryClient.invalidateQueries({ queryKey: ['students'] })
-      nav('/students')
-    } catch (e) {
-      alert(errMessage(e))
-    }
+  const [deleting, setDeleting] = useState(false)
+
+  function onDeleted(): void {
+    // Payments, dues, reports and balances all change with the student gone.
+    void queryClient.invalidateQueries()
+    nav('/students')
   }
 
   if (isLoading) return <div className="p-8 text-slate-400">Loading…</div>
@@ -65,7 +62,7 @@ export default function StudentDetail(): JSX.Element {
           <button className="btn-outline" onClick={() => nav(`/students/${studentId}/edit`)}>
             <Pencil size={16} /> Edit
           </button>
-          <button className="btn-outline text-accent-600" onClick={() => void remove()}>
+          <button className="btn-outline text-accent-600" onClick={() => setDeleting(true)}>
             <Trash2 size={16} /> Delete
           </button>
         </div>
@@ -133,6 +130,8 @@ export default function StudentDetail(): JSX.Element {
           <PaymentHistory filter={{ studentId, cancelled: showCancelled }} showStudent={false} />
         </section>
       </div>
+
+      <DeleteStudentDialog studentId={studentId} open={deleting} onClose={() => setDeleting(false)} onDeleted={onDeleted} />
 
       <Modal open={collecting} onClose={() => setCollecting(false)} title="Collect payment" width="max-w-2xl">
         {collecting && <PaymentForm studentId={studentId} onDone={() => setCollecting(false)} />}

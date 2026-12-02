@@ -9,6 +9,7 @@ import * as twoFactor from './services/twoFactor'
 import * as accounts from './services/account'
 import * as batches from './services/batch'
 import * as students from './services/student'
+import * as studentPurge from './services/studentPurge'
 import * as fees from './services/fee'
 import * as settings from './services/settings'
 import * as payments from './services/payment'
@@ -180,6 +181,7 @@ export function registerIpc(): void {
   handleAuthed('students:create', studentInputSchema, (i) => students.createStudent(i))
   handleAuthed('students:update', studentUpdateSchema, (i) => students.updateStudent(i.id, i.input))
   handleAuthed('students:remove', idSchema, (i) => students.deleteStudent(i.id))
+  handleAuthed('students:deletePreview', idSchema, (i) => studentPurge.studentDeletePreview(i.id))
   handleAuthed('students:nextAdmissionNo', null, () => students.nextAdmissionNo())
 
   // Fees

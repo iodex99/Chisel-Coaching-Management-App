@@ -9,6 +9,7 @@ import { saveFeePlan } from './fee'
 import { recordPayment, cancelPayment } from './payment'
 import { listCategories, createCategory, createVendor, createExpense } from './expense'
 import { createBackup } from './backup'
+import { deleteStudentsData, deleteReceiptFiles } from './studentPurge'
 import type { Batch, FeePlanView, PaymentMode } from '@shared/types'
 
 // All amounts are integer paise. The set below intentionally exercises every
@@ -66,13 +67,11 @@ export function clearSampleData(): { removed: boolean } {
 
   const schoolIds = db.all<{ id: number }>("SELECT id FROM schools WHERE name LIKE '%(Sample)%'").map((r) => r.id)
 
+  const deleteReceiptFilesLater: string[] = []
   db.transaction((d) => {
     if (stuIds.length) {
-      // Delete payments + cheques first (their student_id has no cascade / SET NULL),
-      // then students (cascades fee_plans -> installments, guardians; payments cascade allocations).
-      d.run(`DELETE FROM payments WHERE student_id IN (${inClause(stuIds)})`, stuIds)
-      d.run(`DELETE FROM postdated_cheques WHERE student_id IN (${inClause(stuIds)})`, stuIds)
-      d.run(`DELETE FROM students WHERE id IN (${inClause(stuIds)})`, stuIds)
+      // Every linked row is deleted explicitly (the schema's cascades never ran).
+      deleteReceiptFilesLater.push(...deleteStudentsData(d, stuIds))
     }
     if (schoolIds.length) d.run(`DELETE FROM schools WHERE id IN (${inClause(schoolIds)})`, schoolIds)
     const expConds: string[] = []
@@ -86,10 +85,14 @@ export function clearSampleData(): { removed: boolean } {
       expParams.push(...vendIds)
     }
     if (expConds.length) d.run(`DELETE FROM expenses WHERE ${expConds.join(' OR ')}`, expParams)
-    if (acctIds.length) d.run(`DELETE FROM accounts WHERE id IN (${inClause(acctIds)})`, acctIds) // cascades limits
+    if (acctIds.length) {
+      d.run(`DELETE FROM account_vendor_limits WHERE account_id IN (${inClause(acctIds)})`, acctIds)
+      d.run(`DELETE FROM accounts WHERE id IN (${inClause(acctIds)})`, acctIds)
+    }
     if (vendIds.length) d.run(`DELETE FROM vendors WHERE id IN (${inClause(vendIds)})`, vendIds)
     if (batchIds.length) d.run(`DELETE FROM batches WHERE id IN (${inClause(batchIds)})`, batchIds)
   })
+  deleteReceiptFiles(deleteReceiptFilesLater)
   return { removed: true }
 }
 

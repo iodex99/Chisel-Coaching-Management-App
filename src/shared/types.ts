@@ -290,6 +290,21 @@ export interface FeePlanView {
   totals: { net: number; paid: number; outstanding: number }
 }
 
+/** What deleting a student will remove, shown in the warning before deleting. */
+export interface StudentDeletePreview {
+  studentName: string
+  admissionNo: string
+  /** All payments, active and cancelled. */
+  payments: number
+  activePayments: number
+  /** Paise received in active (not cancelled) payments. */
+  activePaymentsTotal: number
+  cancelledPayments: number
+  hasFeePlan: boolean
+  guardians: number
+  cheques: number
+}
+
 export interface FeeInstallmentInput {
   /** Set when editing an existing installment (keeps its recorded payments). */
   id?: number
