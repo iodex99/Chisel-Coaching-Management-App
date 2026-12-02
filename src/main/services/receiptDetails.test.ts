@@ -67,8 +67,10 @@ describe('receipt batch / course / school', () => {
     expect(html).toContain('<span>School</span>Campion School')
     // Existing fields are unchanged.
     expect(html).toContain('<span>Student</span>Riya Shah')
-    expect(html).toContain('<span>Admission No</span>RD-1')
     expect(html).toContain('<span>Mode</span>—')
+    // The admission number is not printed on the receipt.
+    expect(html).not.toContain('Admission No')
+    expect(html).not.toContain('RD-1')
   })
 
   it('omits the brackets when the batch has no academic year', () => {

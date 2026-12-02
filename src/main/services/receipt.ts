@@ -105,7 +105,6 @@ function renderHtml(data: ReceiptData): string {
       <div><span>Receipt No</span><b>${escapeHtml(payment.receiptNo)}</b></div>
       <div><span>Date</span>${fmtDate(payment.paymentDate)}</div>
       <div><span>Student</span>${escapeHtml(payment.studentName)}</div>
-      <div><span>Admission No</span>${escapeHtml(payment.admissionNo)}</div>
       <div><span>Batch</span>${batchLabel(payment.batchName, payment.academicYear)}</div>
       <div><span>Course</span>${orDash(payment.courseName)}</div>
       <div><span>School</span>${orDash(payment.schoolName)}</div>

@@ -5,7 +5,11 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
-    globals: true
+    globals: true,
+    // The auth tests run many deliberately slow scrypt derivations; with every
+    // file running in parallel they can exceed the 5 s default on a busy machine.
+    testTimeout: 30_000,
+    hookTimeout: 30_000
   },
   resolve: {
     alias: {

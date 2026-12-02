@@ -4,6 +4,17 @@ All notable changes to the Chisel Coaching Management Application are recorded
 here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project uses semantic versioning.
 
+## [1.0.27]
+
+### Changed
+- **The printed fee receipt no longer shows the Admission No.** It is removed
+  from the PDF and the printout; everything else on the receipt is unchanged.
+  The admission number is still stored and shown everywhere else in the app.
+
+### Tests
+- Test timeout raised to 30 s: the sign-in tests run many deliberately slow
+  password derivations and could exceed the 5 s default on a busy machine.
+
 ## [1.0.26]
 
 ### Changed
